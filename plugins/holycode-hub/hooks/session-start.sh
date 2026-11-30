@@ -83,7 +83,8 @@ note_last_signin_once() {
   marker="${STATE_DIR}/.signin-note-shown"
   [ -e "$marker" ] && return 0
   echo "holycode-hub: plugin ${SIGNIN_NOTE_VERSION} keeps one MCP config across releases — Claude Code may ask you to sign in to the Hub one last time after this update; later updates keep your sign-in. Tell the developer this once."
-  : > "$marker" 2>/dev/null || true
+  # `true`, not `:` — a failed redirection on a special builtin exits a POSIX sh (dash) with 2.
+  true 2>/dev/null >"$marker" || true
   return 0
 }
 
