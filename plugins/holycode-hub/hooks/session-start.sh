@@ -9,7 +9,8 @@
 #        no pointer file     -> "no Hub project in this directory — run /holycode-hub:init"
 #        pointer without id  -> "pointer file is invalid — re-run /holycode-hub:init"
 #   3. when linked: the project-rules line (HH-399) — the agent reads every
-#      .project-management/rules/*.md before implementing; they win over Hub guidance;
+#      .project-management/rules/*.md (custom/ included) before implementing; they win over Hub
+#      guidance on style and conventions and never lower a gate (HH-858);
 #   4. when linked: a refresh warning if the repo's AGENTS.md Hub block is older
 #      than (or missing next to) the block this plugin ships. The version is the
 #      `<!-- holycode-hub:block-version: N -->` marker; an unversioned block = v1.
@@ -56,8 +57,13 @@ print_project_rules() {
     [ -f "$f" ] || continue
     names="${names:+${names}, }$(basename "$f")"
   done
+  # HH-857 — the team's custom rules, any depth under custom/, named by their path from rules/.
+  if [ -d "${PWD}/.project-management/rules/custom" ]; then
+    custom=$(cd "${PWD}/.project-management/rules" && find custom -type f -name '*.md' | LC_ALL=C sort | paste -sd, - | sed 's/,/, /g')
+    [ -n "$custom" ] && names="${names:+${names}, }${custom}"
+  fi
   if [ -n "$names" ]; then
-    echo "holycode-hub: project rules in .project-management/rules/ (${names}) — read every file before implementing; on a conflict they win over Hub guidance"
+    echo "holycode-hub: project rules in .project-management/rules/ (${names}) — read every file before implementing; they win over Hub guidance on style and conventions and may add to or tighten a gate criterion, never lower one; a custom rule with applies_to front matter counts only for changes to matching files"
   else
     echo "holycode-hub: no project rules in .project-management/rules/ yet — a claim delivers them once the team syncs some"
   fi
