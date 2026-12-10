@@ -82,6 +82,12 @@ export function sessionStartSends(state: EffortState, now: number, source: Model
 export function pointerProjectId(root: string): string | null;
 /** HH-681 — the agent's session-start instruction for the sends, or null when there is nothing to send. */
 export function sessionStartNote(sends: readonly SessionStartSend[], projectId: string | null): string | null;
+/** HH-1082 — true the first time a delivering call for this tool and story is reminded (marks it), false after. */
+export function firstReminder(state: EffortState, toolName: string, toolInput: Record<string, unknown>): boolean;
+/** HH-1082 — after a successful work_complete: the work_progress call for the story's earlier, unsent time, or null. */
+export function sendAfterComplete(state: EffortState, toolInput: unknown, source: ModelUsageSource): SessionStartSend | null;
+/** HH-1082 — the agent's instruction for that send, or null (nothing to send, no project id). */
+export function afterCompleteNote(send: SessionStartSend | null, projectId: string | null): string | null;
 export function emptyState(): EffortState;
 /** HH-292 — whether a shell command runs tests / lint / typecheck / audit (not a word in a path). */
 export function runsChecks(command: string): boolean;
