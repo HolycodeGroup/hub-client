@@ -21,7 +21,10 @@ export type EffortState = {
   background: number[];
   /** HH-681 — effort of stories whose lease view ran out here, still to be sent at a session start, by key. */
   unsent?: Record<string, UnsentStory>;
+  /** HH-1094 — the open run without a claim: its start, the session transcripts of its mark and (Pi) its messages. */
+  run?: EffortRun | null;
 };
+export type EffortRun = { since: number; transcripts: string[]; messages: Record<string, UsageCounts>; closedAt?: number };
 export type UnsentStory = {
   story: { key: string; id: string | null };
   pending: EffortSegment[];
@@ -96,7 +99,7 @@ export function applyEvent(state: EffortState, event: HookEvent, now: number): v
 /** HH-290 — the parked story whose worktree a tool input names, or null. */
 export function worktreeStoryOf(state: EffortState, toolInput: unknown): string | null;
 export function take(state: EffortState, now: number): EffortSegment[];
-export function usageOfLine(line: string, since: number): { id: string; counts: UsageCounts } | null;
+export function usageOfLine(line: string, since: number, until?: number): { id: string; counts: UsageCounts } | null;
 export function absorbTranscript(state: EffortState, lines: readonly string[]): void;
 export interface ClaudeAccount {
   billingType: string | null;
@@ -121,3 +124,18 @@ export function deliveryReminder(state: EffortState, toolName: string, toolInput
 /** HH-199 — after a work_complete: the note for measured effort that did not travel with it, or null. */
 export function undeliveredNote(state: EffortState, toolInput: unknown, source: ModelUsageSource): string | null;
 export function saveState(file: string, state: EffortState): void;
+export const RUN_KEEP_MS: number;
+export const RUN_MESSAGES_MAX: number;
+export const SUBAGENT_TRANSCRIPTS_MAX: number;
+export const RUN_READ_CHUNK_BYTES: number;
+export function markRun(state: EffortState, now: number): void;
+export function absorbRun(state: EffortState, lines: readonly string[], now: number): void;
+export function subagentTranscripts(file: unknown): string[];
+export function transcriptUsageSince(file: string, since: number, into: Record<string, UsageCounts>, until?: number): void;
+export function runUsage(state: EffortState, since: number, source: ModelUsageSource): ModelUsage[];
+export function writeRunMarker(file: string, now: number): void;
+export function readRunMarker(file: string): number | null;
+export function sinceArgument(argv: readonly string[]): string | null;
+export function noteRunSession(state: EffortState, event: HookEvent): void;
+export function closeRun(state: EffortState, now: number): void;
+export function runSince(marker: string | null, now: number): number | null;
