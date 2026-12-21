@@ -1,6 +1,6 @@
 {
   "name": "holycode-hub",
-  "version": "0.54.7",
+  "version": "0.54.8",
   "description": "Holycode Hub client: thin command stubs over the Hub MCP server and a pointer file. No method and no framework rules are installed.",
   "author": {
     "name": "Holycode"
